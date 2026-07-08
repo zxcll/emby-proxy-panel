@@ -19,7 +19,7 @@
 使用docker安装
 
 ```bash
-<(curl -fsSL https://raw.githubusercontent.com/zxcll/emby-proxy-panel/refs/heads/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/zxcll/emby-proxy-panel/refs/heads/main/install.sh)
 ```
 
 打开管理面板：
