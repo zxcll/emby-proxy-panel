@@ -1,0 +1,27 @@
+services:
+  emby-root-proxy-panel:
+    image: ghcr.io/你的用户名/emby-root-proxy-panel:latest
+    container_name: emby-root-proxy-panel
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      PORT: "3000"
+      ADMIN_USER: "admin"
+      ADMIN_PASS: "换成你的强密码"
+      SESSION_SECRET: "换成一串随机长字符串"
+      ADMIN_PATH: "/_admin"
+
+      ALLOW_EXTERNAL_ABSOLUTE: "true"
+
+      CACHE_ENABLED: "true"
+      CACHE_TTL_SECONDS: "86400"
+      CACHE_MAX_MB: "1024"
+      CACHE_RULES: |
+        */file/*
+        */emby/Items/*/Images/*
+
+    volumes:
+      - ./data:/app/data

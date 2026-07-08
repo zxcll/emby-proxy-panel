@@ -1,0 +1,15 @@
+{
+  "main": {
+    "url": "http://127.0.0.1:8096",
+    "name": "Home Emby",
+    "domains": [],
+    "root": true,
+    "allowExternal": true,
+    "cacheImages": true,
+    "cacheStatic": true,
+    "cacheRules": "*/file/*\n*/emby/Items/*/Images/*",
+    "cacheTtlSec": 604800,
+    "cacheMaxSizeMb": 1024,
+    "cacheMaxBytes": 1073741824
+  }
+}

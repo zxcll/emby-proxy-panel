@@ -1,0 +1,15 @@
+{
+  "name": "emby-root-reverse-proxy-panel",
+  "version": "2.1.0",
+  "description": "A no-dependency Node.js reverse proxy panel for Emby/Jellyfin root-path reverse proxying on Linux with safe whitelist caching.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

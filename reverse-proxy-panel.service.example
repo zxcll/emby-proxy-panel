@@ -1,0 +1,26 @@
+[Unit]
+Description=Emby Root Reverse Proxy Panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/emby-root-proxy-panel
+ExecStart=/usr/bin/node /opt/emby-root-proxy-panel/server.js
+Restart=always
+RestartSec=3
+Environment=PORT=3000
+Environment=HOST=0.0.0.0
+Environment=ADMIN_USER=admin
+Environment=ADMIN_PASS=change-this-strong-password
+Environment=SESSION_SECRET=change-this-random-long-secret
+Environment=ADMIN_PATH=/_admin
+Environment=DATA_FILE=/opt/emby-root-proxy-panel/data/servers.json
+Environment=CACHE_DIR=/opt/emby-root-proxy-panel/data/cache
+Environment=TRUST_PROXY=true
+Environment=ALLOW_EXTERNAL_ABSOLUTE=true
+Environment=REWRITE_TEXT=true
+Environment=CACHE_TTL_SECONDS=604800
+
+[Install]
+WantedBy=multi-user.target

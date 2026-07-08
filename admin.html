@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>Emby 反代管理面板</title>
+  <style>
+    :root[data-theme="dark"]{--bg:#080808;--card:#1c1c1e;--text:#fff;--muted:#8e8e93;--border:rgba(84,84,88,.35);--input:#2c2c2e;--primary:#0a84ff;--danger:#ff453a;--ok:#32d74b;--warn:#ff9f0a;--shadow:0 8px 30px rgba(0,0,0,.35)}
+    :root[data-theme="light"]{--bg:#f2f2f7;--card:#fff;--text:#111;--muted:#777;--border:rgba(60,60,67,.15);--input:#f2f2f7;--primary:#007aff;--danger:#ff3b30;--ok:#34c759;--warn:#ff9500;--shadow:0 8px 30px rgba(0,0,0,.06)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}.wrap{max-width:1220px;margin:0 auto;padding:22px;min-height:100vh}.center{min-height:82vh;display:flex;align-items:center;justify-content:center}.card{background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:22px}.login{width:100%;max-width:390px;text-align:center;padding:34px 28px}h1,h2{margin:.2em 0 .6em}.top{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:18px}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}input,textarea{width:100%;border:1px solid transparent;border-radius:12px;background:var(--input);color:var(--text);padding:12px 13px;font-size:15px;outline:none}textarea{min-height:86px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}input:focus,textarea:focus{border-color:var(--primary);background:var(--card)}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}button{border:0;border-radius:12px;background:var(--primary);color:#fff;padding:11px 15px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}.ghost{background:var(--input);color:var(--text);border:1px solid var(--border)}.danger{background:rgba(255,69,58,.12);color:var(--danger)}.ok{background:var(--ok)}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.node-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.badge{background:var(--input);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}.muted{color:var(--muted);font-size:13px;line-height:1.65}.locked input,.locked textarea{opacity:.72;pointer-events:none}.locked input[type="checkbox"]{pointer-events:none}.footer{color:var(--muted);font-size:12px;text-align:center;margin:28px 0 8px;line-height:1.7}#toast{position:fixed;top:24px;left:50%;transform:translate(-50%,-20px);padding:12px 22px;border-radius:999px;background:rgba(52,199,89,.94);color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:10;box-shadow:var(--shadow)}#toast.show{opacity:1;transform:translate(-50%,0)}.hide{display:none!important}.search{min-width:240px;flex:1}.copy{font-size:12px;padding:7px 9px}.switch-row{display:flex;gap:9px;align-items:flex-start;margin:12px 0;color:var(--text);font-size:14px;line-height:1.45}.switch-row input{width:auto;margin-top:2px}.hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}.pill{display:inline-block;border:1px solid var(--border);background:var(--input);border-radius:999px;padding:3px 8px;font-size:12px;color:var(--muted)}code{background:var(--input);border-radius:6px;padding:1px 5px;color:var(--text)}.stat{font-size:12px;color:var(--muted);margin-top:10px}.warn{color:var(--warn)}@media(max-width:720px){.wrap{padding:14px}.grid{grid-template-columns:1fr}.actions,.top{align-items:stretch;flex-direction:column}.row{flex-direction:column}.actions button{width:100%}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginView" class="center hide">
+    <div class="card login">
+      <h2>反代管理面板</h2>
+      <form id="loginForm">
+        <label>管理账号</label><input id="username" autocomplete="username" required>
+        <label>管理密码</label><input id="password" type="password" autocomplete="current-password" required>
+        <button id="loginBtn" style="width:100%;margin-top:18px">登录</button>
+      </form>
+      <p class="muted">对外开放前请务必修改 ADMIN_USER 和 ADMIN_PASS。</p>
+    </div>
+  </div>
+
+  <div id="appView" class="hide">
+    <div class="top">
+      <div>
+        <h1>Emby 反代管理面板</h1>
+        <div class="muted">根路径可直接进入反代网站；302 到外站/CDN 的播放地址会自动包装回当前反代域名。缓存采用白名单规则，并强制排除视频、音频、HLS、DASH 播放内容。</div>
+      </div>
+      <div class="actions">
+        <input id="search" class="search" placeholder="搜索名称、路径、地址、域名或缓存规则">
+        <button class="ghost" id="themeBtn">切换主题</button>
+        <button id="addBtn">新增节点</button>
+        <button class="ok" id="saveBtn">保存配置</button>
+        <button class="ghost" id="clearCacheBtn">清空全部缓存</button>
+        <button class="ghost" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div class="footer">仅供学习、测试和已授权的反向代理用途。请不要将它用成公开代理。</div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const ADMIN_PATH = "__ADMIN_PATH__";
+const ALLOW_EXTERNAL_DEFAULT = __ALLOW_EXTERNAL_DEFAULT__;
+const CACHE_TTL_DEFAULT = Number("__CACHE_TTL_DEFAULT__") || 604800;
+const CACHE_MAX_BYTES_DEFAULT = Number("__CACHE_MAX_BYTES_DEFAULT__") || 1073741824;
+const CACHE_RULES_DEFAULT = __CACHE_RULES_DEFAULT__;
+let loggedIn = __IS_LOGGED_IN__;
+let serverData = [];
+const originUrl = window.location.origin;
+const $ = (id) => document.getElementById(id);
+
+function toast(msg, ok=true){ const t=$('toast'); t.textContent=msg; t.style.background=ok?'rgba(52,199,89,.94)':'rgba(255,69,58,.94)'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function escAttr(s){ return esc(s).replace(/`/g,'&#96;'); }
+function bytesToMb(bytes){ const n = Number(bytes || 0); return Math.max(1, Math.ceil(n / 1048576)); }
+function mbToBytes(mb){ const n = Number(mb || 0); return Math.max(1048576, Math.floor(n * 1048576)); }
+function formatBytes(bytes){ const n=Number(bytes||0); if(n>=1073741824) return (n/1073741824).toFixed(2)+' GB'; if(n>=1048576) return (n/1048576).toFixed(1)+' MB'; if(n>=1024) return (n/1024).toFixed(1)+' KB'; return n+' B'; }
+function initTheme(){ const theme=localStorage.getItem('rp_theme')||'dark'; document.documentElement.setAttribute('data-theme',theme); }
+function toggleTheme(){ const old=document.documentElement.getAttribute('data-theme'); const n=old==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',n); localStorage.setItem('rp_theme',n); }
+
+async function api(path, options={}){
+  const res = await fetch(ADMIN_PATH + path, options);
+  if(res.status===401){ loggedIn=false; showViews(); throw new Error('Unauthorized'); }
+  return res;
+}
+function showViews(){ $('loginView').classList.toggle('hide', loggedIn); $('appView').classList.toggle('hide', !loggedIn); }
+
+$('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  $('loginBtn').textContent='登录中...';
+  try{
+    const res = await fetch(ADMIN_PATH + '/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:$('username').value,password:$('password').value}) });
+    if(!res.ok) throw new Error('bad');
+    loggedIn=true; showViews(); toast('登录成功'); await loadData();
+  }catch{ toast('账号或密码错误', false); }
+  $('loginBtn').textContent='登录';
+});
+$('logoutBtn').addEventListener('click', async()=>{ await api('/api/logout',{method:'POST'}).catch(()=>{}); loggedIn=false; showViews(); });
+$('themeBtn').addEventListener('click', toggleTheme);
+$('addBtn').addEventListener('click', ()=>{ serverData.unshift({path:nextAlias(),url:'',name:'',domains:'',root:!serverData.some(x=>x.root),allowExternal:ALLOW_EXTERNAL_DEFAULT,cacheAssets:false,cacheTtlSec:CACHE_TTL_DEFAULT,cacheRules:CACHE_RULES_DEFAULT,cacheMaxMb:bytesToMb(CACHE_MAX_BYTES_DEFAULT),editing:true,show:false,latency:'请填地址'}); render(); });
+$('saveBtn').addEventListener('click', saveData);
+$('clearCacheBtn').addEventListener('click', clearAllCache);
+$('search').addEventListener('input', filterCards);
+
+function nextAlias(){ const used = new Set(serverData.map(x=>String(x.path||''))); let i=1; while(used.has(i===1?'main':'node'+i)) i++; return i===1?'main':'node'+i; }
+async function loadData(){
+  try{
+    const res = await api('/api');
+    const dict = await res.json();
+    serverData = Object.entries(dict).map(([alias, data]) => ({
+      path: alias,
+      url: data.url || '',
+      name: data.name || '',
+      domains: Array.isArray(data.domains) ? data.domains.join(', ') : '',
+      root: !!data.root,
+      allowExternal: data.allowExternal !== false,
+      cacheAssets: !!(data.cacheImages || data.cacheStatic || data.cacheAssets),
+      cacheTtlSec: Number(data.cacheTtlSec || CACHE_TTL_DEFAULT),
+      cacheRules: data.cacheRules || CACHE_RULES_DEFAULT,
+      cacheMaxMb: bytesToMb(data.cacheMaxBytes || CACHE_MAX_BYTES_DEFAULT),
+      editing: false,
+      show: false,
+      latency: '测速'
+    }));
+    render();
+    setTimeout(()=>serverData.forEach((_,i)=>{ testPing(i); refreshCacheStat(i); }),300);
+  }catch{ serverData=[]; render(); }
+}
+function nodeLink(it){ const firstDomain=(it.domains||'').split(/[,\s]+/).filter(Boolean)[0]||''; if(it.root) return originUrl; if(firstDomain) return /^https?:\/\//i.test(firstDomain) ? firstDomain : ('https://' + firstDomain); return it.path ? `${originUrl}/${it.path}` : ''; }
+
+function render(){
+  const grid=$('grid');
+  if(!serverData.length){ grid.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 20px">还没有节点，点击“新增节点”开始。</div>'; return; }
+  grid.innerHTML = serverData.map((it,i)=>{
+    const title = it.name || ('节点 ' + (i+1));
+    const link = nodeLink(it);
+    const lock = it.editing ? '' : 'locked';
+    const type = it.show ? 'text' : 'password';
+    const rootPill = it.root ? '<span class="pill">根路径入口</span>' : '';
+    const searchText = [it.name,it.path,it.url,it.domains,it.root?'root':'',it.cacheRules].join(' ').toLowerCase();
+    return `<div class="card node" id="card-${i}" data-search="${escAttr(searchText)}">
+      <div class="node-head"><strong>${esc(title)} ${rootPill}</strong><span class="badge" id="ping-${i}" onclick="testPing(${i})">${esc(it.latency)}</span></div>
+      <div class="${lock}">
+        <label>显示名称</label><input value="${escAttr(it.name)}" onchange="setVal(${i},'name',this.value)" placeholder="Home Emby">
+        <label>节点ID / 备用路径</label><input value="${escAttr(it.path)}" onchange="setVal(${i},'path',this.value)" placeholder="main">
+        <div class="hint">勾选根路径入口后，用户直接访问 / 即可。节点ID 仍用于保存配置和备用路径。</div>
+        <label>Emby / Jellyfin 真实地址</label><input type="${type}" value="${escAttr(it.url)}" onchange="setVal(${i},'url',this.value)" placeholder="http://127.0.0.1:8096">
+        <label>绑定域名（可选，多个用逗号分隔）</label><input value="${escAttr(it.domains)}" onchange="setVal(${i},'domains',this.value)" placeholder="media.example.com">
+        <label class="switch-row"><input type="checkbox" ${it.root?'checked':''} onchange="setRoot(${i},this.checked)"><span>作为根路径入口<div class="hint">开启后，http(s)://你的域名/ 直接进入这个站点。</div></span></label>
+        <label class="switch-row"><input type="checkbox" ${it.allowExternal?'checked':''} onchange="setVal(${i},'allowExternal',this.checked)"><span>允许外部 302 / 播放链接继续反代<div class="hint">用于处理播放时跳到 CDN 或其他网站的 Location。</div></span></label>
+        <label class="switch-row"><input type="checkbox" ${it.cacheAssets?'checked':''} onchange="setVal(${i},'cacheAssets',this.checked)"><span>按白名单缓存 Emby 图片和静态文件<div class="hint">只缓存命中下方规则的图片、CSS、JS、字体等；视频、音频、m3u8、ts、m4s、mp4 等播放内容永远不会写入缓存。</div></span></label>
+        <label>缓存规则（每行一条，支持 * 通配）</label><textarea onchange="setVal(${i},'cacheRules',this.value)" placeholder="*/file/*\n*/emby/Items/*/Images/*">${esc(it.cacheRules || CACHE_RULES_DEFAULT)}</textarea>
+        <div class="hint">默认规则：<code>*/file/*</code> 和 <code>*/emby/Items/*/Images/*</code>。规则主要按真实目标路径匹配，前面的 * 表示任意真实域名，不按反代域名匹配。</div>
+        <label>缓存时间（秒）</label><input type="number" min="60" step="60" value="${escAttr(it.cacheTtlSec || CACHE_TTL_DEFAULT)}" onchange="setVal(${i},'cacheTtlSec',this.value)">
+        <label>缓存大小上限（MB）</label><input type="number" min="1" step="1" value="${escAttr(it.cacheMaxMb || bytesToMb(CACHE_MAX_BYTES_DEFAULT))}" onchange="setVal(${i},'cacheMaxMb',this.value)">
+        <div class="hint">写入缓存后如果超过上限，会自动删除最旧使用的缓存，保证该节点缓存不超过这个大小。</div>
+      </div>
+      <div class="stat" id="cache-stat-${i}">缓存占用：-</div>
+      <label>客户端地址</label>
+      <div class="row"><input readonly type="${type}" value="${escAttr(link)}"><button class="ghost copy" onclick="toggleShow(${i})">${it.show?'隐藏':'显示'}</button><button class="ghost copy" onclick="copyLink(${i})">复制</button></div>
+      <div class="row" style="margin-top:16px"><button class="ghost" onclick="toggleEdit(${i})">${it.editing?'完成':'编辑'}</button><button class="ghost" onclick="clearNodeCache(${i})">清空本节点缓存</button><button class="danger" onclick="delNode(${i})">删除</button></div>
+    </div>`;
+  }).join('');
+  filterCards();
+}
+function setVal(i,k,v){
+  if(k==='path') v = String(v).trim().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,64);
+  else if(['allowExternal','cacheAssets'].includes(k)) v = !!v;
+  else if(k==='cacheTtlSec') v = Math.max(60, Math.floor(Number(v) || CACHE_TTL_DEFAULT));
+  else if(k==='cacheMaxMb') v = Math.max(1, Math.floor(Number(v) || bytesToMb(CACHE_MAX_BYTES_DEFAULT)));
+  else if(k==='cacheRules') v = String(v).trim();
+  else v = String(v).trim();
+  serverData[i][k]=v;
+}
+function setRoot(i, checked){ if(checked) serverData.forEach((x,idx)=>{ x.root = idx === i; }); else serverData[i].root = false; render(); }
+function toggleEdit(i){ serverData[i].editing=!serverData[i].editing; render(); if(!serverData[i].editing){ testPing(i); refreshCacheStat(i); } }
+function toggleShow(i){ serverData[i].show=!serverData[i].show; render(); }
+function delNode(i){ if(confirm('确定删除这个节点吗？')){ serverData.splice(i,1); render(); } }
+async function copyLink(i){
+  const link=nodeLink(serverData[i]||{});
+  if(!link) return toast('暂无客户端地址',false);
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(link);
+      toast('已复制');
+      return;
+    }
+    const ta=document.createElement('textarea');
+    ta.value=link;
+    ta.setAttribute('readonly','');
+    ta.style.position='fixed';
+    ta.style.left='-9999px';
+    ta.style.top='0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+    if(ok) toast('已复制'); else throw new Error('copy failed');
+  }catch(e){
+    toast('复制失败，请手动选择链接复制',false);
+  }
+}
+function filterCards(){ const kw=$('search').value.toLowerCase(); document.querySelectorAll('.node').forEach(el=>{ el.style.display = el.dataset.search.includes(kw) ? '' : 'none'; }); }
+async function testPing(i){ const it=serverData[i]; if(!it || !it.url){ updatePing(i,'未填地址','var(--muted)'); return; } updatePing(i,'测速中...','var(--primary)'); try{ const res=await api('/api/ping?target='+encodeURIComponent(it.url)); if(!res.ok) throw new Error('bad'); const ms=parseInt(await res.text(),10); updatePing(i,ms+' ms',ms>400?'var(--danger)':(ms>150?'var(--warn)':'var(--ok)')); }catch{ updatePing(i,'超时','var(--danger)'); } }
+function updatePing(i,text,color){ const el=$('ping-'+i); if(el){ el.textContent=text; el.style.color=color; } }
+async function refreshCacheStat(i){ const it=serverData[i]; const el=$('cache-stat-'+i); if(!it || !it.path || !el) return; try{ const res=await api('/api/cache?alias='+encodeURIComponent(it.path)); if(!res.ok) throw new Error('bad'); const st=await res.json(); el.textContent='缓存占用：'+formatBytes(st.bytes)+' / '+(it.cacheMaxMb||bytesToMb(CACHE_MAX_BYTES_DEFAULT))+' MB，文件 '+(st.files||0)+' 个'; }catch{ el.textContent='缓存占用：读取失败'; } }
+async function saveData(){
+  const dict = {}; const roots = serverData.filter(x=>x.root).length; if(roots>1) return toast('只能有一个根路径入口',false);
+  for(const it of serverData){
+    const alias=String(it.path||'').trim().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,64); const url=String(it.url||'').trim();
+    if(!alias && !url) continue; if(!alias || !url) return toast('每个节点都需要填写节点ID和真实地址',false);
+    const maxMb = Math.max(1, Math.floor(Number(it.cacheMaxMb) || bytesToMb(CACHE_MAX_BYTES_DEFAULT)));
+    dict[alias]={ url, name:String(it.name||'').trim(), domains:String(it.domains||'').split(/[,\s]+/).map(x=>x.trim()).filter(Boolean), root:!!it.root, allowExternal:!!it.allowExternal, cacheImages:!!it.cacheAssets, cacheStatic:!!it.cacheAssets, cacheTtlSec:Math.max(60,Math.floor(Number(it.cacheTtlSec)||CACHE_TTL_DEFAULT)), cacheRules:String(it.cacheRules||CACHE_RULES_DEFAULT).trim(), cacheMaxSizeMb:maxMb, cacheMaxBytes:mbToBytes(maxMb) };
+  }
+  try{ const res=await api('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dict)}); const body=await res.json().catch(()=>({})); if(!res.ok) throw new Error(body.message||'保存失败'); toast('配置已保存'); await loadData(); }catch(e){ toast(e.message||'保存失败',false); }
+}
+async function clearAllCache(){ if(!confirm('确定清空本机所有白名单缓存吗？')) return; try{ const res=await api('/api/cache',{method:'DELETE'}); if(!res.ok) throw new Error('bad'); toast('缓存已清空'); serverData.forEach((_,i)=>refreshCacheStat(i)); }catch{ toast('清空缓存失败',false); } }
+async function clearNodeCache(i){ const it=serverData[i]; if(!it || !it.path) return; if(!confirm('确定清空这个节点的缓存吗？')) return; try{ const res=await api('/api/cache?alias='+encodeURIComponent(it.path),{method:'DELETE'}); if(!res.ok) throw new Error('bad'); toast('本节点缓存已清空'); refreshCacheStat(i); }catch{ toast('清空缓存失败',false); } }
+initTheme(); showViews(); if(loggedIn) loadData();
+</script>
+</body>
+</html>
