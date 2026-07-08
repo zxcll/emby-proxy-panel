@@ -1,6 +1,6 @@
 services:
   emby-root-proxy-panel:
-    image: ghcr.io/你的用户名/emby-root-proxy-panel:latest
+    image: zxcll/emby-proxy-panel:latest
     container_name: emby-root-proxy-panel
     restart: unless-stopped
 
