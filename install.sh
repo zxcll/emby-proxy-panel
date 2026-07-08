@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-APP_NAME="emby-root-proxy-panel"
+APP_NAME="emby-proxy-panel"
 INSTALL_DIR="/opt/${APP_NAME}"
 
 IMAGE_NAME="zxcll/emby-proxy-panel:latest"
