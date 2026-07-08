@@ -1,7 +1,7 @@
 services:
   emby-root-proxy-panel:
     image: zxcll/emby-proxy-panel:latest
-    container_name: emby-root-proxy-panel
+    container_name: emby-proxy-panel
     restart: unless-stopped
 
     ports:
