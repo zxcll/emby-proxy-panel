@@ -1,6 +1,6 @@
 # Emby Root Reverse Proxy Panel for Linux
 
-这是一个无 npm 第三方依赖的 Node.js 反向代理面板，适合在 Debian / Ubuntu 等 Linux 服务器上运行。它按 Cloudflare Worker 的思路实现：根路径直接反代 Emby/Jellyfin 前端，播放时 301/302/303/307/308 跳转到外部 CDN 或其他网站的地址会被重新包装回当前反代域名。
+这是一个无 npm 第三方依赖的 Node.js 反向代理面板，适合在 Debian / Ubuntu 等 Linux 服务器上运行。根路径直接反代 Emby/Jellyfin 前端，播放时 301/302/303/307/308 跳转到外部 CDN 或其他网站的地址会被重新包装回当前反代域名。
 
 ## 主要功能
 
@@ -16,17 +16,10 @@
 - 缓存容量上限：每个节点可以在面板设置缓存最大 MB，超过后自动清理最旧使用的缓存。
 
 ## 快速启动
+使用docker安装
 
 ```bash
-unzip emby-root-proxy-panel-cachelimit.zip
-cd emby-root-proxy-panel
-
-export PORT=3000
-export ADMIN_USER=admin
-export ADMIN_PASS='change-this-strong-password'
-export SESSION_SECRET="$(openssl rand -base64 32)"
-
-npm start
+<(curl -fsSL https://raw.githubusercontent.com/zxcll/emby-proxy-panel/refs/heads/main/install.sh)
 ```
 
 打开管理面板：
@@ -85,19 +78,6 @@ export CACHE_MAX_BYTES=1073741824
 ```
 
 面板保存后，节点配置会覆盖这个默认值。
-
-## Nginx / HTTPS
-
-参考 `nginx.conf.example`。如果通过 Nginx、Caddy 或 Cloudflare 访问，建议设置：
-
-```bash
-export TRUST_PROXY=true
-export COOKIE_SECURE=true
-```
-
-## systemd
-
-参考 `reverse-proxy-panel.service.example`。
 
 ## 安全提醒
 
